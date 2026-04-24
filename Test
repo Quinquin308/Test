@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial; padding: 16px; background:#f5f7fb; }
+    .card { background:white; padding:16px; border-radius:12px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
+    button { width:100%; padding:12px; margin:8px 0; border:none; border-radius:8px; background:#4CAF50; color:white; font-size:14px; }
+    .progress { margin-bottom:10px; color:#888; }
+    .result { text-align:center; }
+  </style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const quiz = [
+  {
+    q: "Gọi khách 3 cuộc không nghe máy, bạn sẽ:",
+    options: [
+      "Báo fail ngay",
+      "Nhắn tin + gọi lại + check thêm thông tin",
+      "Để cuối ngày xử lý"
+    ],
+    correct: 1
+  },
+  {
+    q: "Khách xin để hàng trước cửa, chuyển khoản sau:",
+    options: [
+      "Ok luôn",
+      "Từ chối, thu COD đúng quy định",
+      "Để hàng + chụp hình"
+    ],
+    correct: 1
+  },
+  {
+    q: "Khách nói không đặt hàng:",
+    options: [
+      "Cãi lại",
+      "Xác nhận + hướng dẫn từ chối đúng",
+      "Báo fail"
+    ],
+    correct: 1
+  },
+  {
+    q: "Đang trễ đơn, khách gọi giục:",
+    options: [
+      "Chạy nhanh hơn",
+      "Báo lại thời gian dự kiến",
+      "Tắt máy"
+    ],
+    correct: 1
+  },
+  {
+    q: "Khách đưa thiếu tiền COD:",
+    options: [
+      "Cho qua",
+      "Yêu cầu kiểm tra lại",
+      "Giao rồi báo sau"
+    ],
+    correct: 1
+  },
+  {
+    q: "Địa chỉ không rõ:",
+    options: [
+      "Đi đại",
+      "Gọi xác nhận trước",
+      "Bỏ đơn"
+    ],
+    correct: 1
+  },
+  {
+    q: "Trời mưa, đường trơn:",
+    options: [
+      "Chạy nhanh",
+      "Đi chậm + báo khách",
+      "Nghỉ luôn"
+    ],
+    correct: 1
+  }
+];
+
+let current = 0;
+let score = 0;
+let answers = [];
+
+function renderQuestion() {
+  const q = quiz[current];
+  document.getElementById("app").innerHTML = `
+    <div class="card">
+      <div class="progress">Câu ${current+1}/${quiz.length}</div>
+      <h3>${q.q}</h3>
+      ${q.options.map((opt, i) => 
+        `<button onclick="answer(${i})">${opt}</button>`
+      ).join("")}
+    </div>
+  `;
+}
+
+function answer(i) {
+  answers.push(i);
+  if (i === quiz[current].correct) score++;
+  current++;
+
+  if (current < quiz.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById("app").innerHTML = `
+    <div class="card result">
+      <h2>🎉 Bạn đúng ${score}/${quiz.length} câu</h2>
+      <p>Nhận quà liền nha 🎁</p>
+    </div>
+  `;
+
+  // Gửi data về Apps Script
+  google.script.run.saveResult({
+    score: score,
+    answers: answers
+  });
+}
+
+// Start
+renderQuestion();
+</script>
+
+</body>
+</html>
